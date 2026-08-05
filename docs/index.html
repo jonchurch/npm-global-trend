@@ -88,6 +88,16 @@
       border-radius: 4px;
       color: transparent;
     }
+    .note {
+      margin: 1rem auto 0;
+      max-width: 80ch;
+      color: #888;
+      font-size: 0.8rem;
+      line-height: 1.55;
+      text-align: center;
+    }
+    .note:empty { display: none; }
+    .note strong { color: #bbb; font-weight: 600; }
     footer {
       margin-top: 2rem;
       padding-top: 1rem;
@@ -120,6 +130,8 @@
     <div class="loading" id="loading">Loading data...</div>
     <canvas id="chart" style="display:none"></canvas>
   </div>
+
+  <p class="note" id="note"></p>
 
   <footer>
     Data from the <a href="https://github.com/npm/registry/blob/main/docs/download-counts.md">npm downloads API</a> ·
@@ -184,6 +196,43 @@
     function formatMonth(label) {
       const [y, m] = label.split('-');
       return MONTHS[parseInt(m, 10) - 1] + ' ' + y;
+    }
+
+    // Share of a month's days that must be missing before it's worth mentioning.
+    // Isolated gaps are common and move a monthly total by a couple of percent;
+    // this only catches months distorted enough to be visible on the chart.
+    const GAP_THRESHOLD = 0.2;
+
+    // The API reports days it has no data for as a hard 0 rather than omitting
+    // them, so they silently drag monthly totals down. Renders nothing when
+    // every month in the window is intact.
+    function renderNote(days) {
+      const note = document.getElementById('note');
+      const daysIn = new Map();
+      const gapsIn = new Map();
+      for (const d of days) {
+        const key = d.day.slice(0, 7);
+        daysIn.set(key, (daysIn.get(key) || 0) + 1);
+        if (d.downloads === 0) gapsIn.set(key, (gapsIn.get(key) || 0) + 1);
+      }
+
+      const affected = [...gapsIn]
+        .filter(([month, missing]) => missing / daysIn.get(month) >= GAP_THRESHOLD)
+        .sort(([a], [b]) => a.localeCompare(b));
+
+      if (!affected.length) {
+        note.innerHTML = '';
+        return;
+      }
+
+      const parts = affected.map(([m, n]) => `${n} of the ${daysIn.get(m)} days in ${formatMonth(m)}`);
+      const list = parts.length > 1
+        ? parts.slice(0, -1).join(', ') + ' and ' + parts[parts.length - 1]
+        : parts[0];
+
+      note.innerHTML = `<strong>Note:</strong> the npm downloads API is returning no data for
+        ${list}, so ${affected.length > 1 ? 'those months are' : 'that month is'}
+        under-reported here. If the data gets backfilled the chart will correct itself.`;
     }
 
     let chart = null;
@@ -286,6 +335,7 @@
           .toISOString().slice(0, 10);
         const days = await getDownloads(from, to);
         if (id !== loadId) return;
+        renderNote(days);
         const buckets = bucketByMonth(days);
         renderChart(buckets);
       } catch (err) {
