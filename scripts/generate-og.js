@@ -58,10 +58,8 @@ function niceAxis(minValue, maxValue, targetTicks = 5) {
 
 function buildSvg(buckets) {
   const values = buckets.map(b => b.downloads);
-  const first = values[0];
   const last = values[values.length - 1];
   const total = values.reduce((s, v) => s + v, 0);
-  const growthPct = ((last - first) / first) * 100;
 
   const chartX = 50;
   const chartY = 300;
@@ -117,8 +115,7 @@ function buildSvg(buckets) {
   const statsY = 220;
   const stats = [
     { value: formatB(last), label: 'LATEST MONTH' },
-    { value: (growthPct >= 0 ? '+' : '') + growthPct.toFixed(0) + '%', label: 'YOY GROWTH' },
-    { value: formatB(total), label: '12-MONTH TOTAL' },
+    { value: formatB(total), label: `${values.length}-MONTH TOTAL` },
   ];
   const statBlocks = stats.map((s, i) => {
     const x = 50 + i * 360;

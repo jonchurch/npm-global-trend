@@ -78,7 +78,7 @@
       border: 1px solid #222;
       border-radius: 6px;
       padding: 0.85rem 1.15rem;
-      flex: 1 1 140px;
+      flex: 0 1 140px;
     }
     .stat-value { font-size: 1.25rem; font-weight: 600; color: #fff; }
     .stat-label { font-size: 0.78rem; color: #888; margin-top: 0.15rem; }
@@ -113,9 +113,7 @@
 
   <div class="stats" id="stats">
     <div class="stat skeleton"><div class="stat-value">000.0B</div><div class="stat-label">Total downloads</div></div>
-    <div class="stat skeleton"><div class="stat-value">+00.0%</div><div class="stat-label">First to last month</div></div>
     <div class="stat skeleton"><div class="stat-value">000.0B</div><div class="stat-label">Avg monthly</div></div>
-    <div class="stat skeleton"><div class="stat-value">+00.0%</div><div class="stat-label">Avg MoM growth</div></div>
   </div>
 
   <div class="chart-container">
@@ -251,18 +249,7 @@
       });
 
       const total = data.reduce((s, v) => s + v, 0);
-      const first = data[0];
-      const last = data[data.length - 1];
-      const growthNum = (last - first) / first * 100;
       const avg = total / data.length;
-
-      let momSum = 0;
-      for (let i = 1; i < data.length; i++) {
-        momSum += (data[i] - data[i - 1]) / data[i - 1] * 100;
-      }
-      const avgMom = momSum / (data.length - 1);
-
-      const sign = (n) => n >= 0 ? '+' : '';
 
       document.getElementById('stats').innerHTML = `
         <div class="stat">
@@ -270,16 +257,8 @@
           <div class="stat-label">Total downloads</div>
         </div>
         <div class="stat">
-          <div class="stat-value">${sign(growthNum)}${growthNum.toFixed(1)}%</div>
-          <div class="stat-label">First to last month</div>
-        </div>
-        <div class="stat">
           <div class="stat-value">${formatB(avg)}</div>
           <div class="stat-label">Avg monthly</div>
-        </div>
-        <div class="stat">
-          <div class="stat-value">${sign(avgMom)}${avgMom.toFixed(1)}%</div>
-          <div class="stat-label">Avg MoM growth</div>
         </div>
       `;
     }
@@ -296,9 +275,7 @@
 
       document.getElementById('stats').innerHTML = `
         <div class="stat skeleton"><div class="stat-value">000.0B</div><div class="stat-label">Total downloads</div></div>
-        <div class="stat skeleton"><div class="stat-value">+00.0%</div><div class="stat-label">First to last month</div></div>
         <div class="stat skeleton"><div class="stat-value">000.0B</div><div class="stat-label">Avg monthly</div></div>
-        <div class="stat skeleton"><div class="stat-value">+00.0%</div><div class="stat-label">Avg MoM growth</div></div>
       `;
 
       try {
